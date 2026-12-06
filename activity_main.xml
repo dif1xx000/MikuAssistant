@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="@color/text_primary"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="@string/app_subtitle"
+            android:textColor="@color/miku_pink" />
+
+        <!-- 1. Нейросеть и API -->
+        <TextView style="@style/SectionHeader" android:text="@string/section_api" />
+
+        <Spinner
+            android:id="@+id/spinnerProvider"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <EditText
+            android:id="@+id/editEndpoint"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_endpoint"
+            android:inputType="textUri" />
+
+        <EditText
+            android:id="@+id/editModel"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_model" />
+
+        <EditText
+            android:id="@+id/editApiKey"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_api_key"
+            android:inputType="textPassword" />
+
+        <Button
+            android:id="@+id/btnSaveApi"
+            style="@style/MikuButtonAccent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_save_api" />
+
+        <!-- 2. Характер и память -->
+        <TextView style="@style/SectionHeader" android:text="@string/section_character" />
+
+        <EditText
+            android:id="@+id/editPersona"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minLines="2"
+            android:hint="@string/hint_persona" />
+
+        <EditText
+            android:id="@+id/editMemory"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/hint_memory" />
+
+        <Button
+            android:id="@+id/btnSaveCharacter"
+            style="@style/MikuButtonTeal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_save_character" />
+
+        <Button
+            android:id="@+id/btnClearHistory"
+            style="@style/MikuButtonAccent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_clear_history" />
+
+        <!-- 3. Режимы, звук и печать -->
+        <TextView style="@style/SectionHeader" android:text="@string/section_modes" />
+
+        <Spinner
+            android:id="@+id/spinnerMode"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Spinner
+            android:id="@+id/spinnerPower"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <CheckBox
+            android:id="@+id/checkSafeMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            android:text="@string/check_safe_mode" />
+
+        <CheckBox
+            android:id="@+id/checkBlip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:textColor="@color/text_primary"
+            android:text="@string/check_blip_sound" />
+
+        <CheckBox
+            android:id="@+id/checkTts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/text_primary"
+            android:text="@string/check_tts" />
+
+        <TextView
+            android:id="@+id/labelBlipVolume"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/text_secondary"
+            android:text="@string/label_blip_volume" />
+        <SeekBar
+            android:id="@+id/seekBlipVolume"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="60" />
+
+        <TextView
+            android:id="@+id/labelTypeDelay"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/text_secondary"
+            android:text="@string/label_type_delay" />
+        <SeekBar
+            android:id="@+id/seekTypeDelay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="80"
+            android:progress="28" />
+
+        <!-- 4. Разрешения и запуск -->
+        <TextView style="@style/SectionHeader" android:text="@string/section_permissions" />
+
+        <Button
+            android:id="@+id/btnOverlayPermission"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_overlay_permission" />
+
+        <Button
+            android:id="@+id/btnAccessibilityPermission"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_accessibility_permission" />
+
+        <Button
+            android:id="@+id/btnMicPermission"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_mic_permission" />
+
+        <Button
+            android:id="@+id/btnSummon"
+            style="@style/MikuButtonAccent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_summon" />
+
+        <Button
+            android:id="@+id/btnDismiss"
+            style="@style/MikuCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"
+            android:text="@string/btn_dismiss" />
+
+    </LinearLayout>
+</ScrollView>

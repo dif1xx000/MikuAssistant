@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MikuAssistant" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/background</item>
+        <item name="colorPrimary">@color/miku_teal</item>
+        <item name="colorSecondary">@color/miku_pink</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+    </style>
+</resources>

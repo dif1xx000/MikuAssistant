@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Miku Assistant 2.0</string>
+    <string name="app_subtitle">Бирюзово-розовый ИИ-компаньон и агент</string>
+
+    <string name="section_api">1. Нейросеть и API</string>
+    <string name="label_provider">Провайдер</string>
+    <string name="hint_endpoint">https://openrouter.ai/api/v1/chat/completions</string>
+    <string name="hint_model">gemini-3.5-flash-lite</string>
+    <string name="hint_api_key">API-ключ (хранится только на устройстве)</string>
+    <string name="btn_save_api">💾 Сохранить API-настройки</string>
+
+    <string name="section_character">2. Характер и память</string>
+    <string name="hint_persona">Ты – дружелюбная, живая и остроумная пиксельная Хацунэ Мику, помощник на Android.</string>
+    <string name="hint_memory">Называть меня создателем</string>
+    <string name="btn_save_character">💾 Сохранить характер и память</string>
+    <string name="btn_clear_history">🗑 Очистить историю диалога</string>
+
+    <string name="section_modes">3. Режимы, звук и печать</string>
+    <string name="label_mode">Режим</string>
+    <string name="mode_agent">АГЕНТ (ПОЛНОЕ УПРАВЛЕНИЕ)</string>
+    <string name="mode_chat">ТОЛЬКО ЧАТ</string>
+    <string name="label_power">Энергосбережение</string>
+    <string name="power_balanced">СБАЛАНСИРОВАННЫЙ</string>
+    <string name="check_safe_mode">Безопасный режим (подтверждать важные действия)</string>
+    <string name="check_blip_sound">Писк текста в стиле Undertale</string>
+    <string name="check_tts">Озвучивать ответы голосом (TTS)</string>
+    <string name="label_blip_volume">Громкость писка</string>
+    <string name="label_type_delay">Задержка печати (мс/буква)</string>
+
+    <string name="section_permissions">4. Разрешения и запуск</string>
+    <string name="btn_overlay_permission">1. Разрешить поверх других окон</string>
+    <string name="btn_accessibility_permission">2. Специальные возможности (управление экраном)</string>
+    <string name="btn_mic_permission">3. Разрешить микрофон (для голосового режима)</string>
+    <string name="btn_summon">✨ Вызвать Мику на экран</string>
+    <string name="btn_dismiss">🌙 Убрать Мику (остановить сервис)</string>
+
+    <string name="accessibility_service_description">Позволяет Мику (по вашей команде в режиме агента) читать текст на экране и нажимать/вводить текст в элементы интерфейса, чтобы выполнять задачи, которые вы попросили. Можно отключить в любой момент в Настройки → Специальные возможности.</string>
+</resources>

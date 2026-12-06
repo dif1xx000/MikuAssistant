@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#0D1117</color>
+    <color name="card_bg">#121A22</color>
+    <color name="miku_teal">#5BE0C8</color>
+    <color name="miku_pink">#FF6FA5</color>
+    <color name="text_primary">#F2F6F6</color>
+    <color name="text_secondary">#8FA3A3</color>
