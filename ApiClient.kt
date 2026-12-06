@@ -1,131 +1,114 @@
 package com.mikuassistant.net
 
 import com.mikuassistant.data.PrefsManager
-import okhttp3.Call
-import okhttp3.Callback
+import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/**
- * Talks to any OpenAI/OpenRouter-compatible /chat/completions endpoint.
- * The model, endpoint and key all come from PrefsManager, so switching
- * "Provider" in settings just changes what gets put in this request -
- * nothing here is hard-coded to one vendor.
- */
 class ApiClient(private val prefs: PrefsManager) {
 
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(25, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS)
         .build()
 
-    interface ReplyCallback {
-        /** [spokenText] is what Miku should say/type. [action] is non-null only in agent mode. */
-        fun onReply(spokenText: String, action: JSONObject?)
-        fun onError(message: String)
+    interface ResultCallback {
+        fun done(reply: String)
+        fun failed(error: String)
     }
 
-    /**
-     * @param history list of {"role":"user"|"assistant","content":"..."} from previous turns
-     * @param screenContext in agent mode, a short dump of what's currently on screen
-     *        (built by MikuAccessibilityService) so the model knows what it can act on
-     */
-    fun sendMessage(
-        userMessage: String,
-        history: JSONArray,
-        screenContext: String?,
-        callback: ReplyCallback
-    ) {
-        val systemPrompt = buildSystemPrompt(screenContext)
+    fun send(prompt: String, callback: ResultCallback) {
+        val key = prefs.apiKey.trim()
+        val endpoint = prefs.endpoint.trim()
+        val model = prefs.model.trim()
 
-        val messages = JSONArray()
-        messages.put(JSONObject().put("role", "system").put("content", systemPrompt))
-        for (i in 0 until history.length()) messages.put(history.getJSONObject(i))
-        messages.put(JSONObject().put("role", "user").put("content", userMessage))
-
-        val body = JSONObject().apply {
-            put("model", prefs.model)
-            put("messages", messages)
-            put("temperature", 0.8)
+        if (key.isEmpty()) {
+            callback.failed("Сначала добавь API-ключ в настройках.")
+            return
         }
 
+        if (endpoint.isEmpty() || model.isEmpty()) {
+            callback.failed("Проверь endpoint и название модели.")
+            return
+        }
+
+        val messages = JSONArray()
+            .put(
+                JSONObject()
+                    .put("role", "system")
+                    .put("content", prefs.persona)
+            )
+            .put(
+                JSONObject()
+                    .put("role", "user")
+                    .put("content", prompt)
+            )
+
+        val body = JSONObject()
+            .put("model", model)
+            .put("messages", messages)
+            .put("temperature", 0.7)
+
+        val mediaType = "application/json; charset=utf-8".toMediaType()
+        val requestBody = body.toString().toRequestBody(mediaType)
+
         val request = Request.Builder()
-            .url(prefs.endpoint)
-            .addHeader("Authorization", "Bearer ${prefs.apiKey}")
-            .addHeader("Content-Type", "application/json")
-            .post(body.toString().toRequestBody("application/json".toMediaType()))
+            .url(endpoint)
+            .header("Authorization", "Bearer $key")
+            .header("Content-Type", "application/json")
+            .post(requestBody)
             .build()
 
-        http.newCall(request).enqueue(object : Callback {
+        client.newCall(request).enqueue(object : okhttp3.Callback {
+
             override fun onFailure(call: Call, e: IOException) {
-                callback.onError("Сеть недоступна: ${e.message}")
+                callback.failed(
+                    "Сетевая ошибка: ${e.message ?: "нет соединения"}"
+                )
             }
 
-            override fun onResponse(call: Call, response: okhttp3.Response) {
-                response.use { resp ->
-                    val raw = resp.body?.string().orEmpty()
-                    if (!resp.isSuccessful) {
-                        callback.onError("API вернул ошибку ${resp.code}: $raw")
+            override fun onResponse(call: Call, response: Response) {
+                response.use {
+                    val raw = it.body?.string().orEmpty()
+
+                    if (!it.isSuccessful) {
+                        val errorMessage = try {
+                            JSONObject(raw)
+                                .optJSONObject("error")
+                                ?.optString("message")
+                                ?: raw.take(250)
+                        } catch (_: Exception) {
+                            raw.take(250)
+                        }
+
+                        callback.failed("API ${it.code}: $errorMessage")
                         return
                     }
+
                     try {
-                        val content = JSONObject(raw)
+                        val answer = JSONObject(raw)
                             .getJSONArray("choices")
                             .getJSONObject(0)
                             .getJSONObject("message")
-                            .getString("content")
-                        parseModelOutput(content, callback)
+                            .optString("content")
+
+                        callback.done(
+                            answer.ifBlank {
+                                "Модель вернула пустой ответ."
+                            }
+                        )
+
                     } catch (e: Exception) {
-                        callback.onError("Не удалось разобрать ответ: ${e.message}")
+                        callback.failed(
+                            "Не удалось прочитать ответ: ${e.message}"
+                        )
                     }
                 }
             }
         })
-    }
-
-    /**
-     * In agent mode we ask the model to reply with a strict JSON envelope so the
-     * accessibility service can safely execute a single, explicit action rather
-     * than free-form text. In chat-only mode, content is just shown as-is.
-     */
-    private fun parseModelOutput(content: String, callback: ReplyCallback) {
-        if (prefs.mode != PrefsManager.Mode.AGENT_FULL_CONTROL) {
-            callback.onReply(content, null)
-            return
-        }
-        try {
-            val cleaned = content.trim().removePrefix("```json").removePrefix("```").removeSuffix("```")
-            val json = JSONObject(cleaned)
-            val say = json.optString("say", "")
-            val action = json.optJSONObject("action")
-            callback.onReply(say, action)
-        } catch (e: Exception) {
-            // Model didn't follow the JSON contract - still show the raw reply, no action.
-            callback.onReply(content, null)
-        }
-    }
-
-    private fun buildSystemPrompt(screenContext: String?): String {
-        val base = "${prefs.persona}\n\nЗаметка о пользователе: ${prefs.memoryNote}"
-        if (prefs.mode != PrefsManager.Mode.AGENT_FULL_CONTROL) return base
-
-        return """
-            $base
-
-            Ты работаешь в режиме АГЕНТА: пользователь явно разрешил тебе выполнять
-            ОДНО действие на экране за раз через Специальные возможности Android.
-            ${if (screenContext != null) "Вот что сейчас на экране:\n$screenContext" else "Экран сейчас недоступен."}
-
-            Отвечай СТРОГО в формате JSON, без текста до или после:
-            {"say": "что сказать пользователю", "action": {"type": "click|type|scroll|back|home|none", "target": "видимый текст элемента или null", "text": "текст для ввода, если type"} }
-            Если безопасный режим включён и действие необратимо (отправка, оплата, удаление) - 
-            верни action.type = "none" и спроси подтверждения в поле say.
-        """.trimIndent()
     }
 }

@@ -1,58 +1,42 @@
-<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Network access for the AI API -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-    <!-- Floating Miku widget on top of other apps (user must grant in Settings) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-
-    <!-- Foreground service so the overlay / agent loop survives in the background -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-
-    <!-- Voice mode -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
-    <!-- Keep the agent loop alive while screen is off, if the user enables it -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <queries>
+        <package android:name="jp.ne.ibis.ibispaintx.app" />
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
+    </queries>
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:label="Miku Assistant"
-        android:icon="@mipmap/ic_launcher"
-        android:theme="@style/Theme.MikuAssistant"
-        android:supportsRtl="true">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:usesCleartextTraffic="false">
 
         <activity
-            android:name=".ui.MainActivity"
-            android:exported="true"
-            android:theme="@style/Theme.MikuAssistant">
+            android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Floating overlay widget: draws the Miku avatar + chat bubble over other apps -->
         <service
-            android:name=".service.MikuOverlayService"
+            android:name=".overlay.MikuOverlayService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="ai_companion_overlay" />
+                android:value="User-started floating assistant overlay" />
         </service>
 
-        <!--
-            Agent mode: an AccessibilityService that is allowed to read screen content
-            and perform taps/typing/scrolling on the user's explicit, revocable
-            permission, granted manually in Settings > Accessibility. It never runs
-            or requests this permission silently - see AGENT_MODE.md.
-        -->
         <service
-            android:name=".service.MikuAccessibilityService"
+            android:name=".accessibility.MikuAccessibilityService"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:exported="false">
             <intent-filter>
@@ -60,8 +44,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
+                android:resource="@xml/miku_accessibility_config" />
         </service>
-
     </application>
 </manifest>
